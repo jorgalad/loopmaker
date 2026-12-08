@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>loopmaker</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230d0e11'/%3E%3Cg fill='%23e0983a'%3E%3Crect x='6' y='16' width='4' height='10'/%3E%3Crect x='12' y='6' width='4' height='20'/%3E%3Crect x='18' y='12' width='4' height='14'/%3E%3Crect x='24' y='4' width='4' height='22'/%3E%3C/g%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#0d0e11;--panel:#181a1f;--fg:#f2f2f2;--dim:#8b909a;--acc:#e0983a;--line:#2a2d35;--track:#353942;--acc-dim:#6d4a18;--hd:'Helvetica Neue',Helvetica,Arial,system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:13px/1.4 var(--hd);display:grid;place-items:start center;min-height:100vh}
+main{width:min(1180px,97vw);padding:32px 0}
+h1{font:500 24px var(--hd);letter-spacing:.01em;margin:0 0 26px;display:flex;align-items:flex-end;gap:10px}h1 .logo{display:flex;align-items:flex-end;gap:3px;margin-bottom:3px}h1 i{width:3px;background:var(--fg)}h1 small{font-weight:400;color:var(--dim);font-size:12px;letter-spacing:.2em;margin-left:10px;align-self:center}
+h2{display:flex;align-items:center;gap:12px;font:400 11px var(--hd);letter-spacing:.24em;text-transform:uppercase;color:var(--fg);margin:26px 0 12px}h2::after{content:'';flex:1;height:1px;background:var(--line)}
+/* sliders: thin track, small thumb, accent fill (WebKit needs the --p gradient, Firefox has ::-moz-range-progress) */
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:16px;margin:0;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:3px;background:linear-gradient(to right,var(--acc) var(--p,50%),var(--track) var(--p,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:7px;height:15px;margin-top:-6px;border-radius:0;background:var(--fg);border:0}
+input[type=range]::-moz-range-track{height:3px;background:var(--track)}
+input[type=range]::-moz-range-progress{height:3px;background:var(--acc)}
+input[type=range]::-moz-range-thumb{width:7px;height:15px;border-radius:0;background:var(--fg);border:0}
+input[type=range]:hover::-webkit-slider-thumb,input[type=range]:focus-visible::-webkit-slider-thumb{background:var(--acc)}
+input[type=range]:hover::-moz-range-thumb,input[type=range]:focus-visible::-moz-range-thumb{background:var(--acc)}
+input[type=range]:focus-visible{outline:1px solid var(--acc);outline-offset:2px}
+input[type=range].mini{opacity:.75}
+input[type=checkbox]{accent-color:var(--acc)}
+.ctl{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px 28px;margin-bottom:8px}#ctl-rhythm>label:first-child{grid-column:span 2}.ctl input[type=number]{max-width:96px}.ctl label.chk{display:flex;align-items:center;gap:8px;margin:0;align-self:end}.chks label.chk{text-transform:none;font:inherit;letter-spacing:0}
+.ctl label{display:grid;gap:3px;color:var(--dim);font:500 11px var(--hd);letter-spacing:.08em;text-transform:uppercase}
+.ctl label span{display:flex;justify-content:space-between}.ctl label b{color:var(--fg);font-weight:400}
+input[type=number],input[type=text],select{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:5px 7px;font:inherit;border-radius:0}input:focus-visible,select:focus-visible,button:focus-visible{outline:1px solid var(--acc);outline-offset:1px}
+.meter{display:flex;align-items:center;gap:6px}.meter input{width:56px}.meter select{width:68px}.meter{flex-wrap:nowrap}.meter .sl{color:var(--dim);font-size:18px}
+.sec{margin-bottom:6px}
+.lib{display:flex;gap:8px;align-items:center;margin-bottom:4px}#libstatus{margin-bottom:10px;min-height:1.2em}.lib input[type=text]{flex:1;max-width:520px;padding:7px 8px}
+.smp{display:grid;grid-template-columns:48px max-content minmax(0,1fr) minmax(0,auto);gap:4px 16px;align-items:center;margin-bottom:4px;font-size:11px}
+.smp button{padding:3px 8px;font-size:11px}.smp .sname{color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.smp .now{color:var(--acc)}.smp>span:nth-child(2){white-space:nowrap;display:flex;gap:6px}
+#blist{color:var(--dim);font-size:11px;columns:2;margin-bottom:10px}#bfolder{width:100%}.ctl label.wide{grid-column:span 2}.ctl label.wide .lib{margin:0}.ctl label.wide .lib input{max-width:none}.chks{display:flex;gap:10px;flex-wrap:wrap;padding-top:4px}
+.chks label.chk{margin:0;display:flex}.rng input{width:62px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 22px}
+button{background:transparent;color:var(--fg);border:1px solid var(--line);padding:8px 14px;font:500 11px var(--hd);letter-spacing:.1em;text-transform:uppercase;cursor:pointer;border-radius:0;white-space:nowrap}
+button:hover{border-color:var(--acc);color:var(--acc)}#play{background:var(--acc);color:#1a1a19;border-color:var(--acc);font-weight:600;min-width:150px}#play:hover{color:#1a1a19;filter:brightness(1.1)}#play.on{background:transparent;color:var(--acc)}
+.chk{display:flex;align-items:center;gap:6px;color:var(--dim);margin-left:8px;font:500 11px var(--hd);letter-spacing:.08em;text-transform:uppercase}
+.r{display:grid;grid-template-columns:44px 64px 128px 128px 1fr;gap:4px 10px;align-items:center;margin-bottom:3px}
+.grp{display:grid;grid-template-columns:1fr 34px 20px;gap:6px;align-items:center}
+.h{font:500 10px var(--hd);color:var(--dim);letter-spacing:.12em;text-transform:uppercase}
+.name{color:var(--fg);font:700 11px var(--hd);letter-spacing:.1em;text-transform:uppercase}
+#snd{margin-bottom:18px}.snd{display:grid;grid-template-columns:44px repeat(4,minmax(0,170px));gap:4px 24px;align-items:center;margin-bottom:2px}
+.snd label{display:grid;grid-template-columns:44px 1fr 38px;gap:6px;color:var(--dim);font:500 10px var(--hd);letter-spacing:.08em;text-transform:uppercase;align-items:center}.snd b{color:var(--fg);font-weight:400;text-align:right}
+.dice{padding:0;width:20px;height:20px;font-size:13px;line-height:1;color:var(--dim)}
+.dice.rnd{color:var(--acc);border-color:var(--acc-dim)}
+.cells{display:grid;grid-template-columns:repeat(var(--n,32),minmax(6px,1fr));gap:3px;user-select:none;touch-action:none}
+.cells i{display:block;aspect-ratio:1;background:var(--panel);border-radius:0;min-width:0}
+.cells i.b{background:#20232a}.cells i.bar{background:#2c3039}
+.cells i.x{background:var(--acc);cursor:grab}
+.cells i.rl{pointer-events:none;opacity:.35}.cells u{display:flex;pointer-events:none;text-decoration:none;background:var(--acc-dim);aspect-ratio:auto;height:100%}.cells u s{flex:1;border-left:2px solid var(--acc);text-decoration:none}
+.cells i.p{outline:1px solid var(--fg)}
+.cells i.drag{opacity:.35;cursor:grabbing}.cells i.drop{outline:2px solid var(--acc);background:var(--acc-dim)}
+#grid{overflow-x:auto;padding-bottom:4px}
+.r{min-width:calc(430px + var(--n,32)*9px)}
+#info{margin:18px 0 26px;color:var(--dim);font-size:12px;min-height:1.4em}#info.err{color:#e8847a}a{color:var(--acc)}
+.tabs{display:flex;border-bottom:1px solid var(--line);margin:0 0 4px}.tabs button{border:0;border-bottom:2px solid transparent;padding:10px 18px;color:var(--dim)}.tabs button:hover{color:var(--fg)}.tabs button[aria-selected=true]{color:var(--fg);border-bottom-color:var(--acc)}
+.doc{max-width:760px;line-height:1.6;color:var(--dim)}.doc h3{font:500 12px var(--hd);letter-spacing:.2em;text-transform:uppercase;color:var(--fg);margin:26px 0 8px}.doc b,.doc code{color:var(--fg)}.doc code,.doc pre{font:12px ui-monospace,Menlo,monospace;background:var(--panel);padding:1px 5px}.doc pre{padding:12px 14px;overflow-x:auto;line-height:1.5;color:var(--fg)}.doc ol,.doc ul{padding-left:22px}.doc li{margin-bottom:6px}
+</style></head><body><main>
+<h1>Loopmaker<span class="logo"><i style="height:9px"></i><i style="height:19px"></i><i style="height:13px"></i><i style="height:22px"></i></span></h1>
+<nav class="tabs" role="tablist"><button role="tab" id="t-make" aria-selected="true" aria-controls="tab-make">Make</button><button role="tab" id="t-how" aria-selected="false" aria-controls="tab-how">How to use</button><button role="tab" id="t-install" aria-selected="false" aria-controls="tab-install">Install</button></nav>
+<div id="tab-make" role="tabpanel" aria-labelledby="t-make">
+<h2>RHYTHM</h2>
+<div class="ctl" id="ctl-rhythm">
+ <label><span>time signature</span><div class="meter">
+  <input id="num" type="number" min="1" max="16" value="4" aria-label="beats per bar"><span class="sl">/</span>
+  <select id="den" aria-label="note value"><option>2</option><option selected>4</option><option>6</option><option>8</option><option>12</option><option>16</option></select>
+  <select id="bars" aria-label="bars per loop" title="bars per loop"><option>1</option><option selected>2</option><option>4</option></select><span class="h">bars</span></div></label>
+ <label title="how often each beat plays before the next one; 0 = hold this beat until you press new loop (editing the grid does that too)"><span>repeats (0 = hold)</span><input id="reps" type="number" min="0" max="16" value="2"></label>
+</div>
+<h2>SOUND</h2>
+<div class="ctl" id="ctl-sound"></div>
+<div class="row">
+ <button id="play">▶ play</button><button id="next">new loop</button>
+ <button id="panrnd" title="re-roll every row's pan dice">⚄ pan, all rows</button><button id="pancen" title="centre every row and switch pan randomising off">◦ centre pan</button>
+ <button id="lvlrnd" title="re-roll every row's level dice">⚄ level, all rows</button><button id="lvlflat" title="switch level randomising off">▬ flat levels</button>
+ <button id="reset">reset</button>
+ <label class="chk" title="off: every new loop also picks new samples; on: the kit stays, only the beat changes"><input id="keepkit" type="checkbox"> keep this kit</label>
+</div>
+<h2>SAMPLES</h2>
+<div class="lib"><input id="libroot" type="text" placeholder="or type a folder path, e.g. /Volumes/Samples" spellcheck="false" aria-label="sample folder"><button id="pick" title="open a Finder window to choose the folder; everything inside it, subfolders included, is scanned">choose folder…</button><button id="scan" title="scan the path in the box">rescan</button><label class="chk"><input id="auto" type="checkbox" checked> build kits from this folder</label></div>
+<div id="libstatus" class="h"></div>
+<div id="smp"></div>
+<h2>INSTRUMENTS</h2>
+<div id="snd"></div>
+<div id="grid"></div>
+<div id="info">press play · click a step to add or remove a hit · drag a hit to move it</div>
+<h2>BATCH</h2>
+<div class="ctl" id="ctl-batch"></div>
+<div class="row"><button id="batch">make batch</button><span id="bstatus" class="h"></span></div>
+<div id="blist"></div>
+</div>
+<div id="tab-how" class="doc" role="tabpanel" aria-labelledby="t-how" hidden>
+<h3>The idea</h3>
+<p>Loopmaker is a quick way to get <b>lots of ready-to-play drum kits</b> instead of building one by hand. Point it at a folder of your own sounds and it builds complete kits from it (a different kick, snare, hat… in each) together with beats that fit them, with a loose, human feel. Audition them here in the browser, then make a batch: you get a folder of kits and patterns, copy it to your MPC and <b>start playing straight away</b>.</p>
+<h3>Two sound sources</h3>
+<ul>
+<li><b>Your samples:</b> drums made from your own sounds (see "Your own samples" below).</li>
+<li><b>The built-in synth drum engine:</b> kick, snare, ghost note, clap, rim and hats, with pitch, decay, snap, compression and drive. You can use it on its own, without any samples at all, and everything on this page works.</li>
+<li><b>Backup:</b> if your folder has no sounds of some kind (say no hats), the synth fills in for that instrument automatically. You can also mix: one loaded sample, the rest synth. Exported kits include the synth sounds as ordinary WAVs, so they play on the MPC like any other kit.</li>
+</ul>
+<h3>Making beats</h3>
+<ol>
+<li><b>Press play.</b> A drum beat is made and loops. After the number of <b>repeats</b> it moves on to a new beat, endlessly.</li>
+<li><b>New loop</b> jumps to a new beat now. <b>Repeats = 0</b> holds the current beat until you press new loop (editing a step does that for you).</li>
+<li><b>Edit a beat:</b> click a step to add or remove a hit, drag a hit to move it. Sliders change the sound while it plays. The dice buttons (⚄) re-roll the random level or pan of one instrument.</li>
+</ol>
+<h3>Your own samples</h3>
+<ol>
+<li>Under Samples, <b>choose a folder</b> of one-shot sounds (kicks, snares, hats…; subfolders are included). Files are sorted by name (kick, snare, hat…) or, failing that, by how they sound. Only short sounds (up to 3 seconds) count as one-shots.</li>
+<li>With "build kits from this folder" on, every new beat gets a new kit from it. Tick <b>keep this kit</b> to keep the samples while the beats change. <b>⚄ sample</b> on one instrument swaps just that sample.</li>
+<li><b>Load sample…</b> puts one specific sound on an instrument; similar sounds from the folder join it, depending on "sample variety".</li>
+</ol>
+<h3>Batches and MPC kits</h3>
+<p>A batch makes many kits at once. Set the meters, bars and ranges for tempo, density, looseness, swing, hat rolls and variety, pick how many kits and how many patterns per kit, name the folder, and press <b>make batch</b>. Each kit gets its own random samples from your folder (synth drums for kinds with no samples) and its own sound settings. A folder named like your batch is written to the <code>batches</code> folder next to the app (or the folder you choose under <b>save in</b>):</p>
+<pre>my-batch/
+  my-batch 01/
+    my-batch 01.xpm        the MPC drum program
+    kick-….wav  snare-….wav  …   its samples (keep next to the .xpm)
+    patterns/  3-4_94bpm_snail4.mid  .mpcpattern   one pair per beat
+    loops/     3-4_94bpm_snail4.wav                  audio previews, same names
+  my-batch 02/ …</pre>
+<p>Running another batch with the same folder name adds kits after the existing ones. Copy a kit folder to your MPC's drive and load the <b>.xpm</b>; load the patterns from the same folder. Pads A01–A07 are kick, snare, ghost, clap, rim, hat, open hat (notes 36–42). Hit level becomes velocity; per-hit panning is not exported. This export has not been verified on real hardware yet. With "MPC kit + patterns" off, a batch just writes plain loop WAVs into the folder.</p>
+</div>
+<div id="tab-install" class="doc" role="tabpanel" aria-labelledby="t-install" hidden>
+<h3>You need</h3>
+<ul><li><b>Python 3</b> (3.9 or newer), <b>numpy</b> and <b>ffmpeg</b>. ffmpeg reads your sample files.</li></ul>
+<h3>macOS</h3>
+<pre>brew install python ffmpeg
+python3 -m pip install numpy</pre>
+<h3>Linux (Debian/Ubuntu)</h3>
+<pre>sudo apt install python3 python3-pip ffmpeg
+python3 -m pip install numpy</pre>
+<h3>Windows</h3>
+<p>Install Python from python.org and ffmpeg (for example <code>winget install ffmpeg</code>), then <code>py -m pip install numpy</code>. Windows is untested.</p>
+<h3>Run</h3>
+<pre>cd loopmaker
+python3 server.py</pre>
+<p>Open the address it prints (usually <code>http://localhost:8791</code>) in your browser. Stop it with Ctrl-C. After updating the files, stop and start it again: an old server keeps running the old code.</p>
+<h3>Good to know</h3>
+<ul>
+<li>It runs only on your own computer; nothing is uploaded anywhere.</li>
+<li>The "choose folder…" button opens a Finder window on macOS. On other systems type the folder path instead.</li>
+<li>Batches are written to the <code>batches</code> folder inside the app folder; under Batch, <b>save in</b> changes that (your choice is remembered in the browser). Rendered loops are cached in <code>out/</code>.</li>
+</ul>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const ROWS=['kick','snare','ghost','clap','rim','hat','ohat'];
+// per row: dens, vol, pan, vrange, vseed, prange, pseed
+const R=(o={})=>({dens:1,vol:1,pan:.5,vrange:0,vseed:1,prange:0,pseed:1,decay:.5,tune:0,snap:.5,roll:0,...o});
+const ROWDEF={kick:R(),snare:R({vrange:.1}),ghost:R({dens:.6,vrange:.3,prange:.4}),clap:R(),rim:R({dens:.7,vrange:.3,prange:.5}),
+  hat:R({dens:.8,vrange:.4,prange:.6,roll:.25}),ohat:R({vrange:.2,prange:.4})};
+const GLOBALS=[ // id, label, min, max, step, default, section
+ ['bpm','tempo (♩ = bpm)',60,130,1,84,'rhythm'],['loose','looseness',0,1,.05,.55,'rhythm'],['swing','swing',0,.6,.02,.15,'rhythm'],
+ ['kick','kick pitch',38,75,1,52,'sound'],['snare','snare pitch',130,300,1,185,'sound'],['hatlen','hat length',.4,2.5,.05,1,'sound'],['var','kit variation',0,1,.05,.3,'sound'],
+ ['comp','compression',0,1,.05,.6,'sound'],['drive','drive',0,1,.05,.25,'sound'],['snap','snap',0,1,.05,.6,'sound'],['tight','tightness',0,1,.05,.5,'sound'],
+ ['variety','sample variety',0,1,.05,.7,'sound'],['master','master volume',0,1.5,.05,1,'sound']];
+const fmt=v=>String(+(+v).toFixed(2));
+const paint=e=>e.style.setProperty('--p',((e.value-e.min)/(e.max-e.min)*100)+'%');
+const randSeed=()=>1+Math.floor(Math.random()*999999);
+
+for(const sec of ['rhythm','sound'])$('ctl-'+sec).insertAdjacentHTML('beforeend',GLOBALS.filter(g=>g[6]===sec).map(([id,l,mn,mx,st,d])=>
+  `<label><span>${l}<b>${fmt(d)}</b></span><input id="${id}" type="range" min="${mn}" max="${mx}" step="${st}" value="${d}" data-default="${d}"></label>`).join(''));
+
+// ---- rows -------------------------------------------------------------------------------------------------
+const grid=$('grid');
+const slider=(r,f,cls,min,max,step,title)=>`<input class="${cls}" data-r="${r}" data-f="${f}" type="range" min="${min}" max="${max}" step="${step}" value="${ROWDEF[r][f]}" data-default="${ROWDEF[r][f]}" title="${r} ${title}">`;
+grid.innerHTML=`<div class="r"><span></span><span class="h">DENSITY</span><span class="h">LEVEL · RANGE · ⚄</span><span class="h">PAN · RANGE · ⚄</span><span></span></div>`
+ +ROWS.map(r=>`<div class="r" data-r="${r}"><span class="name">${r}</span>
+  ${slider(r,'dens','dens',0,1,.05,'density')}
+  <div class="grp">${slider(r,'vol','vol',0,1.5,.05,'level')}${slider(r,'vrange','vrange mini',0,1,.05,'level randomise range')}<button class="dice" data-r="${r}" data-d="v" title="${r}: randomise level per step (click again to re-roll)"></button></div>
+  <div class="grp">${slider(r,'pan','pan',0,1,.01,'pan (0 left, 1 right)')}${slider(r,'prange','prange mini',0,1,.05,'pan randomise range')}<button class="dice" data-r="${r}" data-d="p" title="${r}: randomise pan per step (click again to re-roll)"></button></div>
+  <div class="cells" data-r="${r}"></div></div>`).join('');
+$('snd').innerHTML=ROWS.map(r=>`<div class="snd"><span class="name">${r}</span>`+[['decay','decay',0,1,.01],['tune','tune',-12,12,1],['snap','snap',0,1,.05],['roll','rolls',0,1,.05]].map(([f,l,mn,mx,st])=>
+  `<label>${l}<input type="range" data-r="${r}" data-f="${f}" min="${mn}" max="${mx}" step="${st}" value="${ROWDEF[r][f]}" data-default="${ROWDEF[r][f]}" title="${r} ${l}"><b>${fmt(ROWDEF[r][f])}</b></label>`).join('')+'</div>').join('');
+const seeds={};for(const r of ROWS)seeds[r]={vseed:ROWDEF[r].vseed,pseed:ROWDEF[r].pseed,sseed:1};
+const inp=(r,f)=>document.querySelector(`input[data-r="${r}"][data-f="${f}"]`);
+const cellEl=(r,i)=>grid.querySelector(`.cells[data-r="${r}"] i[data-i="${i}"]`);
+function drawDice(r){for(const [d,f] of [['v','vrange'],['p','prange']])grid.querySelector(`.dice[data-r="${r}"][data-d="${d}"]`).classList.toggle('rnd',+inp(r,f).value>0);
+  grid.querySelectorAll(`.dice[data-r="${r}"]`).forEach(b=>b.textContent='⚄')}
+ROWS.forEach(drawDice);
+
+function meter(){const num=+$('num').value||4,den=+$('den').value,bars=+$('bars').value;
+  const ppw=den==6||den==12?12:16,bar16=num*ppw/den;let b=bars;while(bar16*b>128&&b>1)b--;while(bar16*b<8&&b<4)b++;return{num,den,bar16,unit:ppw/den,steps:bar16*b}}
+let lay=null;
+function buildCells(l){ // one cell per sixteenth; beats and bar starts are marked
+  lay=l;grid.style.setProperty('--n',l.steps);grid.querySelectorAll('.cells').forEach(c=>{const r=c.dataset.r;c.style.setProperty('--n',l.steps);
+    c.innerHTML=Array.from({length:l.steps},(_,i)=>`<i data-r="${r}" data-i="${i}" class="${i%l.bar16===0?'bar':i%l.unit===0?'b':''}"></i>`).join('')})}
+buildCells(meter());
+
+const pools={}; // instrument -> sample files: the one loaded, then the similar ones found in the library folder
+function settings(withEdits){
+  const m=meter(),s={num:m.num,den:m.den,bars:+$('bars').value,auto:$('auto').checked,rows:{}};
+  for(const g of GLOBALS)s[g[0]]=+$(g[0]).value;
+  for(const r of ROWS){const o={};for(const f of ['dens','vol','pan','vrange','prange','decay','tune','snap','roll'])o[f]=+inp(r,f).value;s.rows[r]={...o,...seeds[r],pool:pools[r]||[]}}
+  if(withEdits)s.edits=edits;return s}
+
+// ---- player -----------------------------------------------------------------------------------------------
+const held=()=>$('reps').value==='0';let repsBefore=2;$('reps').addEventListener('input',e=>{if(!held())repsBefore=e.target.value});
+let ctx,master,cur,next,playing=false,nextT=0,rep=0,timer,plays=[],pi=-1,fetching=false,shown,debounce,edits={};
+function say(msg,err){const i=$('info');i.textContent=msg;i.classList.toggle('err',!!err)}
+async function fetchLoop(seed,withEdits){
+  const s=settings(withEdits),sseeds={};   // a brand-new loop (no seed) also gets new samples, unless the kit is kept
+  if(seed===undefined&&!$('keepkit').checked)for(const r of ROWS)s.rows[r].sseed=sseeds[r]=randSeed();
+  const res=await fetch('/api/loop',{method:'POST',body:JSON.stringify({...s,seed})});
+  const g=await res.json();g.sseeds=Object.keys(sseeds).length?sseeds:null;if(g.error)throw new Error(g.error);
+  if(g.den!==settings().den)throw new Error('this server is running old code (it changed the time signature): stop it (Ctrl-C) and start python3 server.py again');
+  if(!(g.steps&&g.bar16&&g.unit))throw new Error('this server is running old code: stop it (Ctrl-C) and start python3 server.py again');
+  const buf=await ctx.decodeAudioData(await (await fetch(g.url)).arrayBuffer());
+  const L=Math.round(g.length*buf.sampleRate),out=ctx.createBuffer(2,L,buf.sampleRate);
+  for(let c=0;c<2;c++){const s=buf.getChannelData(c),o=out.getChannelData(c);
+    for(let i=0;i<s.length;i++)o[i%L]+=s[i]}   // fold the tail onto the start: seamless loop
+  g.buf=out;return g}
+function show(g){
+  if(!lay||lay.steps!==g.steps||lay.bar16!==g.bar16||lay.unit!==g.unit)buildCells({...g});
+  grid.querySelectorAll('.cells u').forEach(u=>u.remove());
+  for(const r of ROWS){for(let i=0;i<g.steps;i++){const c=cellEl(r,i);c.classList.toggle('x',!!g.grid[r][i]);c.classList.remove('rl')}
+    for(const [s,n] of g.rolls?.[r]||[]){ // a rolled beat: its cells go dim, n ticks are drawn across it
+      for(let i=s;i<s+g.unit;i++)cellEl(r,i).classList.add('rl');
+      cellEl(r,s).parentElement.insertAdjacentHTML('beforeend',`<u style="grid-column:${s+1}/span ${g.unit}">${'<s></s>'.repeat(n)}</u>`)}}
+  for(const r of ROWS)document.querySelector(`.smp[data-r="${r}"] .now`).textContent=g.samples?.[r]?'now: '+g.samples[r]:'';
+  $('info').classList.remove('err');$('info').innerHTML=`seed ${g.seed} · ${g.num}/${g.den} · ${g.bpm} bpm · <a href="${g.url}" download>wav</a>`}
+async function prefetch(){ // one loop ahead, so the next one is ready when this one ends
+  if(fetching||next)return;fetching=true;
+  try{next=await fetchLoop()}catch(e){say(e.message,true)}finally{fetching=false}}
+function voice(buf,when,offset,fade){ // one loop playing; fade-in avoids a click when it replaces another mid-loop
+  const s=ctx.createBufferSource(),gn=ctx.createGain();s.buffer=buf;s.connect(gn);gn.connect(master);
+  if(fade){gn.gain.setValueAtTime(0,when);gn.gain.linearRampToValueAtTime(1,when+fade)}s.start(when,offset);return [s,gn]}
+function hotSwap(g){ // the re-rendered loop takes over from the current position, not at the next boundary
+  const now=ctx.currentTime;
+  for(const p of plays){if(p[0]+p[1]<=now+0.02||Math.abs(p[1]-g.buf.duration)>1e-6)continue;
+    const live=p[0]<=now;try{p[3][0].stop(live?now+0.012:p[0]);p[3][1].gain.setValueAtTime(1,now);p[3][1].gain.linearRampToValueAtTime(0,now+0.012)}catch(e){}
+    p[3]=voice(g.buf,live?now:p[0],live?now-p[0]:0,live?0.012:0);p[2]=g}}
+function tick(){
+  const reps=+$('reps').value||1,hold=held();
+  while(nextT<ctx.currentTime+0.3){
+    if(rep>=reps&&!hold){if(!next)return;cur=next;next=null;rep=0;edits={};for(const r in cur.sseeds)seeds[r].sseed=cur.sseeds[r]}
+    const s=voice(cur.buf,nextT,0);
+    plays.push([nextT,cur.buf.duration,cur,s]);nextT+=cur.buf.duration;rep++;
+    if(!hold)prefetch()}}
+function frame(){
+  if(!playing)return;const now=ctx.currentTime;
+  plays=plays.filter(p=>p[0]+p[1]>now);const p=plays.find(p=>p[0]<=now);
+  if(p){const g=p[2],i=Math.floor((now-p[0])/p[1]*g.steps);if(g!==shown){shown=g;show(g);pi=-1}
+    if(i!==pi){for(const r of ROWS){cellEl(r,pi)?.classList.remove('p');cellEl(r,i)?.classList.add('p')}pi=i}}
+  requestAnimationFrame(frame)}
+async function start(){
+  ctx=new AudioContext();master=ctx.createGain();master.gain.value=+$('master').value;master.connect(ctx.destination);
+  say('rendering…');
+  const keep=held()&&cur;   // play makes a new beat, unless the beat is held (repeats = 0): then the same one, hand edits included
+  if(!keep){cur=null;edits={}}
+  try{cur=await fetchLoop(keep?cur.seed:undefined,!!keep);for(const r in cur.sseeds)seeds[r].sseed=cur.sseeds[r]}catch(e){say(e.message,true);return}
+  playing=true;rep=0;next=null;nextT=ctx.currentTime+0.1;
+  $('play').textContent='■ stop';$('play').classList.add('on');
+  timer=setInterval(tick,100);tick();frame()}
+function stop(){playing=false;clearInterval(timer);ctx.close();plays=[];
+  $('play').textContent='▶ play';$('play').classList.remove('on')}
+
+// A setting changed: re-render the held loop in place (keeping hand edits), or re-make the queued loop.
+async function rerender(){try{const g=await fetchLoop(cur.seed,true);cur=g;show(g);hotSwap(g)}catch(e){say(e.message,true)}}
+function apply(){
+  if(!playing)return;clearTimeout(debounce);
+  debounce=setTimeout(()=>{rerender();if(!held()){next=null;prefetch()}},120)}   // the playing loop changes now; the next one picks the settings up too
+function structureChanged(){edits={};buildCells(meter());apply()} // a new meter makes old step numbers meaningless
+
+// ---- samples + batch -------------------------------------------------------------------------------------
+const post=async(url,body)=>{const r=await fetch(url,{method:'POST',body}),j=await r.json();if(j.error)throw new Error(j.error);return j};
+const smpName={};
+$('smp').innerHTML=ROWS.map(r=>`<div class="smp" data-r="${r}"><span class="name">${r}</span><span><button class="load">load sample…</button><input type="file" accept="audio/*,.wav,.aif,.aiff,.flac,.mp3,.ogg,.m4a" hidden> <button class="clr" hidden title="back to the synth drum">✕</button> <button class="smpdice" title="another sample of this kind from the folder; the beat and the other instruments stay">⚄ sample</button></span><span class="sname"></span><span class="now"></span></div>`).join('');
+function drawSmp(r,extra){const row=document.querySelector(`.smp[data-r="${r}"]`),n=pools[r]?.length;
+  row.querySelector('.clr').hidden=!n;row.querySelector('.sname').textContent=n?`${smpName[r]} · ${extra??(n>1?`+${n-1} similar`:'no similar yet')}`:'synth drum'}
+async function findSimilar(r){
+  if(!pools[r]?.length)return;
+  try{const s=await post('/api/similar',JSON.stringify({path:pools[r][0],n:24}));pools[r]=[pools[r][0],...s.similar.map(x=>x.path)];drawSmp(r)}
+  catch(e){pools[r]=[pools[r][0]];drawSmp(r,e.message)}
+  apply()}
+document.querySelectorAll('.smp').forEach(row=>{const r=row.dataset.r,file=row.querySelector('input');
+  row.querySelector('.load').onclick=()=>file.click();
+  file.onchange=async()=>{const f=file.files[0];file.value='';if(!f)return;drawSmp(r,'loading…');
+    try{const up=await post('/api/upload?name='+encodeURIComponent(f.name),f);pools[r]=[up.path];smpName[r]=up.name;drawSmp(r,'looking for similar…');await findSimilar(r)}
+    catch(e){delete pools[r];drawSmp(r);say(e.message,true)}};
+  row.querySelector('.smpdice').onclick=()=>{seeds[r].sseed=randSeed();apply()};
+  row.querySelector('.clr').onclick=()=>{delete pools[r];drawSmp(r);apply()}});
+ROWS.forEach(r=>drawSmp(r));
+let scanTimer;
+async function pollScan(){
+  const s=await (await fetch('/api/scan')).json();
+  $('libstatus').textContent=s.state==='scanning'?`scanning ${s.done}/${s.total} · ${s.found} one-shots`:s.state==='error'?'scan failed: '+s.error:s.found?`${s.found} one-shots in library`:'';
+  if(s.kinds&&s.state!=='scanning')$('libstatus').textContent+=' — '+Object.entries(s.kinds).map(([k,n])=>n+' '+k).join(' · ')+(s.skipped?` · ${s.skipped} skipped (longer than 3 s, silent or unreadable)`:'')+(['kick','snare','hat'].some(k=>!s.kinds[k])?'  (missing kinds stay synth drums)':'');
+  if(s.root&&!$('libroot').value)$('libroot').value=s.root;
+  if(s.state==='scanning')scanTimer=setTimeout(pollScan,700);
+  else if(scanTimer){scanTimer=null;ROWS.forEach(findSimilar)}}   // a finished scan: look again for every loaded sample
+$('auto').onchange=apply;
+const scan=async()=>{try{await post('/api/scan',JSON.stringify({root:$('libroot').value}));scanTimer=1;pollScan()}catch(e){$('libstatus').textContent=e.message}};
+$('scan').onclick=scan;
+$('pick').onclick=async()=>{$('libstatus').textContent='choose a folder in the Finder window…';
+  try{const r=await post('/api/pick','{}');if(r.path){$('libroot').value=r.path;scan()}else pollScan()}catch(e){$('libstatus').textContent=e.message}};
+pollScan();
+
+const BR=[['bpm','tempo',50,160,1,76,100],['dens','density',0,1,.05,.5,1],['loose','looseness',0,1,.05,.3,.7],['swing','swing',0,.6,.02,.05,.3],['roll','hat rolls',0,1,.05,0,.4],['variety','sample variety',0,1,.05,.5,1]];
+const chk=(cls,vals,on)=>vals.map(([v,l])=>`<label class="chk"><input type="checkbox" class="${cls}" value="${v}"${on.includes(v)?' checked':''}>${l}</label>`).join('');
+$('ctl-batch').innerHTML=`<label><span id="bcountl">how many kits</span><input id="bcount" type="number" min="1" max="200" value="10"></label>
+ <label id="bperl"><span>patterns per kit</span><input id="bper" type="number" min="1" max="32" value="4"></label>
+ <label><span>time signatures</span><div class="chks">${chk('bm',[['4,4','4/4'],['3,4','3/4'],['6,8','6/8'],['5,4','5/4']],['4,4','3,4'])}</div></label>
+ <label><span>bars per loop</span><div class="chks">${chk('bb',[[1,'1'],[2,'2'],[4,'4']],[2,4])}</div></label>
+ ${BR.map(([k,l,mn,mx,st,lo,hi])=>`<label><span>${l}</span><div class="meter rng"><input type="number" id="b-${k}-lo" min="${mn}" max="${mx}" step="${st}" value="${lo}"><span class="sl">–</span><input type="number" id="b-${k}-hi" min="${mn}" max="${mx}" step="${st}" value="${hi}"></div></label>`).join('')}
+ <label><span>batch name</span><input id="bfolder" type="text" value="loopmaker-batch" spellcheck="false"></label>
+ <label class="wide"><span>save in</span><div class="lib"><input id="broot" type="text" spellcheck="false" aria-label="folder to save batches in"><button id="bpick" type="button" title="choose the folder the batch is saved in">choose…</button></div></label>
+ <label class="chk"><input id="bsamples" type="checkbox" checked> use the samples above</label>
+ <label class="chk" title="each kit gets its own folder: a drum program (.xpm + its WAVs), .mid and .mpcpattern patterns, and loops as audio previews"><input id="bexport" type="checkbox" checked> MPC kit + patterns</label>`;
+$('broot').value=localStorage.getItem('batchRoot')||'';
+fetch('/api/batch').then(r=>r.json()).then(b=>{$('broot').placeholder=b.root+'  (default)'});
+$('broot').onchange=()=>localStorage.setItem('batchRoot',$('broot').value.trim());
+$('bpick').onclick=async()=>{try{const r=await post('/api/pick',JSON.stringify({what:'output'}));if(r.path){$('broot').value=r.path;$('broot').onchange()}}catch(e){$('bstatus').textContent=e.message}};
+const exportMode=()=>{const on=$('bexport').checked;$('bcountl').textContent=on?'how many kits':'how many loops';$('bperl').style.display=on?'':'none'};
+$('bexport').onchange=exportMode;exportMode();
+let batchTimer;
+async function pollBatch(){
+  const b=await (await fetch('/api/batch')).json();
+  $('bstatus').textContent=b.state==='running'?`rendering ${b.done}/${b.total} → ${b.dir}`:b.state==='done'?`done: ${b.programs.length?b.programs.length+' kits, ':''}${b.done} patterns/loops in ${b.dir}`:b.state==='error'?'batch failed: '+b.error:'';
+  $('blist').textContent=b.files.join('\n');$('blist').style.whiteSpace='pre';
+  $('batch').disabled=b.state==='running';
+  if(b.state==='running')batchTimer=setTimeout(pollBatch,800)}
+$('batch').onclick=async()=>{
+  const c={meters:[...document.querySelectorAll('.bm:checked')].map(e=>e.value.split(',').map(Number)),bars:[...document.querySelectorAll('.bb:checked')].map(e=>+e.value)};
+  for(const [k] of BR)c[k]=[+$(`b-${k}-lo`).value,+$(`b-${k}-hi`).value];
+  try{await post('/api/batch',JSON.stringify({count:+$('bcount').value,per_kit:+$('bper').value,folder:$('bfolder').value,root:$('broot').value,constraints:c,samples:$('bsamples').checked,export:$('bexport').checked,pools}));pollBatch()}
+  catch(e){$('bstatus').textContent=e.message}};
+pollBatch();
+
+// ---- wiring -----------------------------------------------------------------------------------------------
+document.querySelectorAll('.ctl input[type=range]').forEach(e=>{
+  paint(e);e.oninput=()=>{paint(e);e.parentElement.querySelector('b').textContent=fmt(e.value);
+    if(e.id==='master'){if(master)master.gain.value=+e.value}else apply()}});
+document.querySelectorAll('input[type=range][data-r]').forEach(e=>{paint(e);e.oninput=()=>{paint(e);const b=e.parentElement.querySelector('b');if(b)b.textContent=fmt(e.value);if(e.dataset.f.endsWith('range'))drawDice(e.dataset.r);apply()}});
+document.querySelectorAll('input[type=range]').forEach(e=>e.ondblclick=()=>{e.value=e.dataset.default;e.oninput()}); // double-click: default
+for(const id of ['num','den','bars'])$(id).onchange=structureChanged;
+grid.querySelectorAll('.dice').forEach(b=>b.onclick=()=>{ // re-roll this row; a range of 0 would show nothing, so open it up
+  const r=b.dataset.r,v=b.dataset.d==='v',f=v?'vrange':'prange';
+  seeds[r][v?'vseed':'pseed']=randSeed();if(+inp(r,f).value===0){inp(r,f).value=.5;paint(inp(r,f))}drawDice(r);apply()});
+const setAll=(f,seed,val)=>{for(const r of ROWS){if(seed)seeds[r][seed]=randSeed();if(val!==undefined){inp(r,f).value=val;paint(inp(r,f))}else if(+inp(r,f).value===0){inp(r,f).value=.5;paint(inp(r,f))}drawDice(r)}apply()};
+$('panrnd').onclick=()=>setAll('prange','pseed');
+$('pancen').onclick=()=>{for(const r of ROWS){inp(r,'pan').value=.5;paint(inp(r,'pan'))}setAll('prange',null,0)};
+$('lvlrnd').onclick=()=>setAll('vrange','vseed');
+$('lvlflat').onclick=()=>setAll('vrange',null,0);
+$('reset').onclick=()=>{
+  for(const g of GLOBALS){const e=$(g[0]);e.value=e.dataset.default;e.oninput()}
+  $('num').value=4;$('den').value=4;$('bars').value=2;
+  for(const r of ROWS){for(const f in ROWDEF[r]){const e=inp(r,f);if(e){e.value=ROWDEF[r][f];paint(e)}}seeds[r]={vseed:1,pseed:1,sseed:1};drawDice(r)}
+  structureChanged()};
+$('play').onclick=()=>playing?stop():start();
+$('next').onclick=async()=>{
+  if(held())$('reps').value=repsBefore;   // a new beat leaves 'hold' (and the old beat's hand edits) behind
+  if(!playing){cur=null;edits={};start();return}
+  try{next=await fetchLoop();rep=1e9}catch(e){say(e.message,true)}};
+
+// ---- click to add / remove, drag to move ------------------------------------------------------------------
+let drag=null;
+const clearDrop=()=>grid.querySelectorAll('i.drop,i.drag').forEach(e=>e.classList.remove('drop','drag'));
+grid.addEventListener('pointerdown',e=>{
+  const c=e.target.closest?.('.cells i');if(!c||!playing||!cur)return;
+  drag={r:c.dataset.r,from:+c.dataset.i,to:+c.dataset.i,lit:c.classList.contains('x')};
+  if(drag.lit)c.classList.add('drag');grid.setPointerCapture(e.pointerId);e.preventDefault()});
+grid.addEventListener('pointermove',e=>{
+  if(!drag)return;const t=document.elementFromPoint(e.clientX,e.clientY)?.closest?.('.cells i');
+  grid.querySelectorAll('i.drop').forEach(x=>x.classList.remove('drop'));
+  if(!t||t.dataset.r!==drag.r){drag.to=null;return}drag.to=+t.dataset.i;
+  if(drag.lit&&drag.to!==drag.from&&!t.classList.contains('x'))t.classList.add('drop')});
+function endDrag(e,cancelled){
+  if(!drag)return;const {r,from,to,lit}=drag;drag=null;clearDrop();if(cancelled||to===null)return;   // released off its row: leave everything as it was
+  let op;
+  if(to===from)op=[lit?'del':'add',from];
+  else if(lit&&!cellEl(r,to).classList.contains('x'))op=['mv',from,to];
+  else return;                                   // dropped on another hit, or dragged from an empty step: nothing to do
+  (edits[r]=edits[r]||[]).push(op);
+  if(op[0]==='mv'){cellEl(r,from).classList.remove('x');cellEl(r,to).classList.add('x')}else cellEl(r,from).classList.toggle('x');
+  $('reps').value=0;clearTimeout(debounce);rerender()}   // editing one loop implies holding it
+grid.addEventListener('pointerup',e=>endDrag(e,false));
+grid.addEventListener('pointercancel',e=>endDrag(e,true));
+
+// ---- tabs -------------------------------------------------------------------------------------------------
+document.querySelectorAll('.tabs [role=tab]').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tabs [role=tab]').forEach(o=>{const on=o===t;o.setAttribute('aria-selected',on);document.getElementById(o.getAttribute('aria-controls')).hidden=!on})});
+</script></body></html>

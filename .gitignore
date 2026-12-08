@@ -1,0 +1,6 @@
+__pycache__/
+out/
+.work/
+batches/
+tests/*.png
+.DS_Store

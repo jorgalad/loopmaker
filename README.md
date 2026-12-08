@@ -1,4 +1,6 @@
 # loopmaker
+
+![Loopmaker](docs/screenshot.png)
 Endless drum loops with loose timing, and a fast way to get lots of ready-to-play drum kits: point it at a folder of your samples (or use the built-in synth drums, also as a backup for any instrument your folder lacks), audition kits in the browser, then export a batch of MPC kits with patterns.
 
 **Run:** needs Python 3 with numpy, plus ffmpeg (decodes your samples). `python3 -m pip install numpy`, then `python3 server.py` and open the URL it prints (8791, or the next free port).
